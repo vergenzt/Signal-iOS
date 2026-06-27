@@ -339,6 +339,7 @@ public class GRDBSchemaMigrator {
         case migrate2FAStore
         case wipeKeyTransparencyTable
         case migrateAutoDownloadStore
+        case addNotificationProfileTables
 
         // NOTE: Every time we add a migration id, consider
         // incrementing grdbSchemaVersionLatest.
@@ -5290,6 +5291,11 @@ public class GRDBSchemaMigrator {
             return .success(())
         }
 
+        migrator.registerMigration(.addNotificationProfileTables) { tx in
+            try createNotificationProfileTables(tx: tx)
+            return .success(())
+        }
+
         // MARK: - Schema Migration Insertion Point
     }
 
@@ -7196,6 +7202,43 @@ public class GRDBSchemaMigrator {
             sql: """
             DROP INDEX IF EXISTS "index_model_TSInteraction_ConversationLoadInteractionDistance"
             """,
+        )
+    }
+
+    static func createNotificationProfileTables(tx: DBWriteTransaction) throws {
+        try tx.database.create(table: "notification_profile") { table in
+            table.column("id", .integer).primaryKey()
+            table.column("profileId", .blob).notNull().unique()
+            table.column("name", .text).notNull()
+            table.column("emoji", .text)
+            table.column("color", .integer).notNull()
+            table.column("createdAtMs", .integer).notNull()
+            table.column("allowAllCalls", .boolean).notNull().defaults(to: true)
+            table.column("allowAllMentions", .boolean).notNull().defaults(to: false)
+            table.column("scheduleEnabled", .boolean).notNull().defaults(to: false)
+            table.column("scheduleStartTime", .integer).notNull().defaults(to: 0)
+            table.column("scheduleEndTime", .integer).notNull().defaults(to: 0)
+            table.column("scheduleDaysMask", .integer).notNull().defaults(to: 0)
+            table.column("storageServiceId", .blob)
+            table.column("storageServiceProto", .blob)
+            table.check(sql: #"LENGTH("profileId") IS 16"#)
+        }
+
+        try tx.database.create(table: "notification_profile_allowed_members") { table in
+            table.column("id", .integer).primaryKey()
+            table.column("profileRowId", .integer).notNull()
+                .references("notification_profile", column: "id", onDelete: .cascade)
+            table.column("recipientRowId", .integer)
+                .references("model_SignalRecipient", column: "id", onDelete: .cascade)
+            table.column("groupId", .blob)
+            // Exactly one of recipientRowId / groupId is set (contact vs group member).
+            table.check(sql: #"("recipientRowId" IS NOT NULL) <> ("groupId" IS NOT NULL)"#)
+        }
+
+        try tx.database.create(
+            index: "notification_profile_allowed_members_profileRowId",
+            on: "notification_profile_allowed_members",
+            columns: ["profileRowId"]
         )
     }
 

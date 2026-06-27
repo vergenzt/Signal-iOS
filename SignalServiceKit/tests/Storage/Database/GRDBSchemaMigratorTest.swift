@@ -769,6 +769,56 @@ struct GRDBSchemaMigratorTest {
         }
     }
 
+    @Test
+    func testCreateNotificationProfileTables() throws {
+        let databaseQueue = DatabaseQueue()
+        try databaseQueue.write { db in
+            try db.execute(sql: """
+            CREATE TABLE model_SignalRecipient(
+                "id" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL
+                ,"recipientPhoneNumber" TEXT
+                ,"recipientUUID" TEXT
+                ,"pni" TEXT
+            );
+            INSERT INTO model_SignalRecipient VALUES
+                (1, NULL, 'A025BF78-653E-44E0-BEB9-DEB14BA32487', NULL);
+            """)
+
+            do {
+                let tx = DBWriteTransaction(database: db)
+                defer { tx.finalizeTransaction() }
+                try GRDBSchemaMigrator.createNotificationProfileTables(tx: tx)
+            }
+
+            try db.execute(sql: """
+            INSERT INTO notification_profile
+                ("profileId", "name", "color", "createdAtMs")
+                VALUES (X'000102030405060708090A0B0C0D0E0F', 'Work', 0, 0);
+            INSERT INTO notification_profile_allowed_members
+                ("profileRowId", "recipientRowId", "groupId")
+                VALUES (1, 1, NULL);
+            """)
+
+            let profileRows = try Row.fetchAll(db, sql: "SELECT * FROM notification_profile")
+            #expect(profileRows.count == 1)
+            // allowAllCalls defaults ON, allowAllMentions defaults OFF.
+            #expect(profileRows[0]["allowAllCalls"] == true)
+            #expect(profileRows[0]["allowAllMentions"] == false)
+
+            let memberRows = try Row.fetchAll(db, sql: "SELECT * FROM notification_profile_allowed_members")
+            #expect(memberRows.count == 1)
+
+            // The XOR check rejects a member that is both a recipient and a group.
+            #expect(throws: (any Error).self) {
+                try db.execute(sql: """
+                INSERT INTO notification_profile_allowed_members
+                    ("profileRowId", "recipientRowId", "groupId")
+                    VALUES (1, 1, X'00');
+                """)
+            }
+        }
+    }
+
     @objc(SampleSignalServiceAddress)
     private class SampleSignalServiceAddress: NSObject, NSSecureCoding {
         let serviceId: ServiceId?

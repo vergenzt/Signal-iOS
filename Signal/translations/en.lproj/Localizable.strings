@@ -6106,6 +6106,81 @@
 /* Title for notification permission reminder megaphone */
 "NOTIFICATION_PERMISSION_REMINDER_MEGAPHONE_TITLE" = "Turn on Notifications?";
 
+/* Toggle to manually turn the profile on now. */
+"NOTIFICATION_PROFILE_ACTIVE_NOW" = "On Now";
+
+/* Error shown when a selected person cannot be added to a notification profile. */
+"NOTIFICATION_PROFILE_ADD_MEMBER_FAILED" = "Couldn’t add this person to the profile.";
+
+/* Row to add allowed people or groups. */
+"NOTIFICATION_PROFILE_ADD_MEMBERS" = "Add People or Groups";
+
+/* Toggle to allow all calls while a profile is on. */
+"NOTIFICATION_PROFILE_ALLOW_ALL_CALLS" = "Allow All Calls";
+
+/* Toggle to allow all mentions while a profile is on. */
+"NOTIFICATION_PROFILE_ALLOW_ALL_MENTIONS" = "Notify for All Mentions";
+
+/* Header for the allowed members section. */
+"NOTIFICATION_PROFILE_ALLOWED_HEADER" = "Allowed Notifications";
+
+/* Row to choose a notification profile color. */
+"NOTIFICATION_PROFILE_COLOR" = "Color";
+
+/* Row to delete a notification profile. */
+"NOTIFICATION_PROFILE_DELETE" = "Delete Profile";
+
+/* Confirmation prompt for deleting a notification profile. */
+"NOTIFICATION_PROFILE_DELETE_CONFIRM" = "Delete this notification profile?";
+
+/* Title for the edit notification profile screen. */
+"NOTIFICATION_PROFILE_EDIT_TITLE" = "Edit Profile";
+
+/* Row to choose a notification profile emoji. */
+"NOTIFICATION_PROFILE_EMOJI" = "Emoji";
+
+/* Accessory shown when no emoji is chosen. */
+"NOTIFICATION_PROFILE_EMOJI_NONE" = "None";
+
+/* Header for the allow-exceptions section. */
+"NOTIFICATION_PROFILE_EXCEPTIONS_HEADER" = "Exceptions";
+
+/* Placeholder for the notification profile name field. */
+"NOTIFICATION_PROFILE_NAME_PLACEHOLDER" = "Profile name";
+
+/* Error shown when saving a notification profile without a name. */
+"NOTIFICATION_PROFILE_NAME_REQUIRED" = "Please enter a name for this profile.";
+
+/* Title for the new notification profile screen. */
+"NOTIFICATION_PROFILE_NEW_TITLE" = "New Profile";
+
+/* Row for the schedule end time. */
+"NOTIFICATION_PROFILE_SCHEDULE_END" = "To";
+
+/* Toggle to enable the weekly schedule. */
+"NOTIFICATION_PROFILE_SCHEDULE_ENABLED" = "Scheduled";
+
+/* Header for the schedule section. */
+"NOTIFICATION_PROFILE_SCHEDULE_HEADER" = "Schedule";
+
+/* Row for the schedule start time. */
+"NOTIFICATION_PROFILE_SCHEDULE_START" = "From";
+
+/* Fallback name for an unknown group. */
+"NOTIFICATION_PROFILE_UNKNOWN_GROUP" = "Unknown group";
+
+/* Badge text indicating a notification profile is currently active. */
+"NOTIFICATION_PROFILES_ACTIVE_BADGE" = "On";
+
+/* Row that creates a new notification profile. */
+"NOTIFICATION_PROFILES_CREATE" = "New Profile";
+
+/* Header for the list of notification profiles. */
+"NOTIFICATION_PROFILES_SECTION_HEADER" = "Profiles";
+
+/* Title for the notification profiles list screen. */
+"NOTIFICATION_PROFILES_TITLE" = "Notification Profiles";
+
 /* Shown as the body of an alert when notifications can't be shown due to an error. */
 "NOTIFICATIONS_ERROR_MESSAGE" = "Restart your %1$@ if you’re not receiving Signal notifications.";
 
@@ -10440,6 +10515,27 @@
 
 /* Set wallpaper action in wallpaper settings view. */
 "WALLPAPER_SETTINGS_SET_WALLPAPER" = "Set Wallpaper";
+
+/* Friday weekday name. */
+"WEEKDAY_FRIDAY" = "Friday";
+
+/* Monday weekday name. */
+"WEEKDAY_MONDAY" = "Monday";
+
+/* Saturday weekday name. */
+"WEEKDAY_SATURDAY" = "Saturday";
+
+/* Sunday weekday name. */
+"WEEKDAY_SUNDAY" = "Sunday";
+
+/* Thursday weekday name. */
+"WEEKDAY_THURSDAY" = "Thursday";
+
+/* Tuesday weekday name. */
+"WEEKDAY_TUESDAY" = "Tuesday";
+
+/* Wednesday weekday name. */
+"WEEKDAY_WEDNESDAY" = "Wednesday";
 
 /* Second person pronoun to represent the local user. */
 "YOU" = "You";

@@ -268,6 +268,7 @@ public class NotificationPresenterImpl: NotificationPresenter {
     private var contactManager: any ContactManager { SSKEnvironment.shared.contactManagerRef }
     private var databaseStorage: SDSDatabaseStorage { SSKEnvironment.shared.databaseStorageRef }
     private var identityManager: any OWSIdentityManager { DependenciesBridge.shared.identityManager }
+    private var notificationProfileManager: NotificationProfileManager { DependenciesBridge.shared.notificationProfileManager }
     private var preferences: Preferences { SSKEnvironment.shared.preferencesRef }
     private var tsAccountManager: any TSAccountManager { DependenciesBridge.shared.tsAccountManager }
 
@@ -382,6 +383,7 @@ public class NotificationPresenterImpl: NotificationPresenter {
         tx: DBReadTransaction,
     ) {
         let thread = notificationInfo.thread
+        guard notificationProfileManager.shouldAllowCallNotification(thread: thread, tx: tx) else { return }
         let callPreview = fetchCallPreview(thread: .individualThread(thread), tx: tx)
 
         let timestampClassification = TimestampClassification(timestamp)
@@ -543,6 +545,32 @@ public class NotificationPresenterImpl: NotificationPresenter {
     }
 
     public func canNotify(
+        for incomingMessage: TSIncomingMessage,
+        thread: TSThread,
+        transaction: DBReadTransaction,
+    ) -> Bool {
+        guard passesMuteGate(for: incomingMessage, thread: thread, transaction: transaction) else {
+            return false
+        }
+        // Notification Profile suppression: when a profile is active, silence senders not on
+        // its allow-list (with the allowAllMentions rescue for self-mentions/quotes).
+        let isSelfMentionedOrQuoted = isLocalUserMentionedOrQuoted(incomingMessage, tx: transaction)
+        return notificationProfileManager.shouldAllowMessageNotification(
+            incomingMessage: incomingMessage,
+            thread: thread,
+            isSelfMentionedOrQuoted: isSelfMentionedOrQuoted,
+            tx: transaction,
+        )
+    }
+
+    private func isLocalUserMentionedOrQuoted(_ incomingMessage: TSIncomingMessage, tx: DBReadTransaction) -> Bool {
+        guard let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx) else { return false }
+        let mentionedAcis = MentionFinder.mentionedAcis(for: incomingMessage, tx: tx)
+        let localUserIsQuoted = incomingMessage.quotedMessage?.authorAddress.isEqualToAddress(localIdentifiers.aciAddress) ?? false
+        return mentionedAcis.contains(localIdentifiers.aci) || localUserIsQuoted
+    }
+
+    private func passesMuteGate(
         for incomingMessage: TSIncomingMessage,
         thread: TSThread,
         transaction: DBReadTransaction,

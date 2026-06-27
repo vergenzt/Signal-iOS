@@ -144,6 +144,7 @@ public class DependenciesBridge {
     public let mediaBandwidthPreferenceStore: MediaBandwidthPreferenceStore
     public let messageStickerManager: MessageStickerManager
     public let nicknameManager: any NicknameManager
+    public let notificationProfileManager: NotificationProfileManager
     public let orphanedAttachmentCleaner: OrphanedAttachmentCleaner
     public let archivedPaymentStore: ArchivedPaymentStore
     public let phoneNumberDiscoverabilityManager: PhoneNumberDiscoverabilityManager
@@ -289,6 +290,7 @@ public class DependenciesBridge {
         mediaBandwidthPreferenceStore: MediaBandwidthPreferenceStore,
         messageStickerManager: MessageStickerManager,
         nicknameManager: any NicknameManager,
+        notificationProfileManager: NotificationProfileManager,
         orphanedAttachmentCleaner: OrphanedAttachmentCleaner,
         archivedPaymentStore: ArchivedPaymentStore,
         phoneNumberDiscoverabilityManager: PhoneNumberDiscoverabilityManager,
@@ -433,6 +435,7 @@ public class DependenciesBridge {
         self.mediaBandwidthPreferenceStore = mediaBandwidthPreferenceStore
         self.messageStickerManager = messageStickerManager
         self.nicknameManager = nicknameManager
+        self.notificationProfileManager = notificationProfileManager
         self.orphanedAttachmentCleaner = orphanedAttachmentCleaner
         self.archivedPaymentStore = archivedPaymentStore
         self.phoneNumberDiscoverabilityManager = phoneNumberDiscoverabilityManager

@@ -350,6 +350,12 @@ extension AppSetup.GlobalsContinuation {
             searchableNameIndexer: searchableNameIndexer,
             storageServiceManager: storageServiceManager,
         )
+        let notificationProfileStore = NotificationProfileStore()
+        let notificationProfileManager = NotificationProfileManager(
+            store: notificationProfileStore,
+            recipientDatabaseTable: recipientDatabaseTable,
+            dateProvider: dateProvider,
+        )
         let contactManager = testDependencies.contactManager ?? OWSContactsManager(
             appReadiness: appReadiness,
             nicknameManager: nicknameManager,
@@ -1798,6 +1804,7 @@ extension AppSetup.GlobalsContinuation {
             mediaBandwidthPreferenceStore: mediaBandwidthPreferenceStore,
             messageStickerManager: messageStickerManager,
             nicknameManager: nicknameManager,
+            notificationProfileManager: notificationProfileManager,
             orphanedAttachmentCleaner: orphanedAttachmentCleaner,
             archivedPaymentStore: archivedPaymentStore,
             phoneNumberDiscoverabilityManager: phoneNumberDiscoverabilityManager,

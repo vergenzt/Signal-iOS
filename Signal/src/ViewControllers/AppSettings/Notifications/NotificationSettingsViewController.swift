@@ -63,6 +63,18 @@ class NotificationSettingsViewController: OWSTableViewController2 {
         ))
         contents.add(soundsSection)
 
+        let profilesSection = OWSTableSection()
+        profilesSection.add(.disclosureItem(
+            withText: OWSLocalizedString(
+                "NOTIFICATION_PROFILES_TITLE",
+                comment: "Title for the notification profiles list screen.",
+            ),
+            actionBlock: { [weak self] in
+                self?.navigationController?.pushViewController(NotificationProfilesListViewController(), animated: true)
+            },
+        ))
+        contents.add(profilesSection)
+
         let notificationContentSection = OWSTableSection()
         notificationContentSection.headerTitle = OWSLocalizedString(
             "SETTINGS_NOTIFICATION_CONTENT_TITLE",
