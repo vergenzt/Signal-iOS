@@ -8688,7 +8688,6 @@
 				89197CFED8B6B38ECB1C76BF /* NotificationProfileResolver.swift */,
 				1122EB0CB25B655EA931F195 /* NotificationProfileManager.swift */,
 			);
-			name = NotificationProfiles;
 			path = NotificationProfiles;
 			sourceTree = "<group>";
 		};
@@ -11711,7 +11710,6 @@
 				C8B4764FD2C1E41C841512CF /* NotificationProfileViewController.swift */,
 				4E7A06C420E2A60DAE2C0566 /* NotificationProfileMembersViewController.swift */,
 			);
-			name = NotificationProfiles;
 			path = NotificationProfiles;
 			sourceTree = "<group>";
 		};
@@ -14272,7 +14270,6 @@
 				E356F244611CF1DDF79E0A3A /* NotificationProfileResolverTest.swift */,
 				6D6D48977AD0634B90006520 /* NotificationProfileSuppressionTest.swift */,
 			);
-			name = Notifications;
 			path = Notifications;
 			sourceTree = "<group>";
 		};
@@ -20776,6 +20773,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_ENTITLEMENTS = "SignalNSE/SignalNSE-AppStore.entitlements";
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 85CH3DS5T4;
 				ENABLE_NS_ASSERTIONS = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;

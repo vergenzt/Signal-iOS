@@ -6154,6 +6154,9 @@
 /* Title for the new notification profile screen. */
 "NOTIFICATION_PROFILE_NEW_TITLE" = "New Profile";
 
+/* Accessibility label for the button that removes a person or group from a notification profile's allowed list. Embeds {{ the name of the person or group }}. */
+"NOTIFICATION_PROFILE_REMOVE_MEMBER_ACCESSIBILITY" = "Remove %@";
+
 /* Row for the schedule end time. */
 "NOTIFICATION_PROFILE_SCHEDULE_END" = "To";
 

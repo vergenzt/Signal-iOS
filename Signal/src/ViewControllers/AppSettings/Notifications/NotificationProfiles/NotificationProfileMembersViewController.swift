@@ -20,7 +20,7 @@ class NotificationProfileMembersViewController: RecipientPickerContainerViewCont
             comment: "Row to add allowed people or groups.",
         )
         recipientPicker.selectionMode = .default
-        recipientPicker.groupsToShow = .allGroupsWhenSearching
+        recipientPicker.groupsToShow = .allGroups
         recipientPicker.delegate = self
         addRecipientPicker()
     }

@@ -27,6 +27,8 @@ public class RecipientPickerViewController: OWSViewController, OWSNavigationChil
         case noGroups
         case groupsThatUserIsMemberOfWhenSearching
         case allGroupsWhenSearching
+        /// Shows all groups in the default (non-searching) list as well as in search results.
+        case allGroups
     }
 
     public weak var delegate: RecipientPickerDelegate? {
@@ -414,6 +416,10 @@ public class RecipientPickerViewController: OWSViewController, OWSNavigationChil
                     return self.collation.sectionTitles
                 }
             }
+
+            if let allGroupsSection = allGroupsSection() {
+                tableContents.add(allGroupsSection)
+            }
         }
 
         // Invite Contacts
@@ -490,8 +496,40 @@ extension RecipientPickerViewController {
             groupThreads = searchResults.groupThreads.filter { thread in
                 thread.groupModel.groupMembership.isLocalUserFullMember && !thread.isTerminatedGroup
             }
-        case .allGroupsWhenSearching:
+        case .allGroupsWhenSearching, .allGroups:
             groupThreads = searchResults.groupThreads
+        }
+
+        guard !groupThreads.isEmpty else { return nil }
+
+        return OWSTableSection(
+            title: OWSLocalizedString(
+                "COMPOSE_MESSAGE_GROUP_SECTION_TITLE",
+                comment: "Table section header for group listing when composing a new message",
+            ),
+            items: groupThreads.map {
+                self.item(forRecipient: PickedRecipient.for(groupThread: $0))
+            },
+        )
+    }
+
+    /// Builds a section listing all of the user's groups, for use in the default
+    /// (non-searching) list when `groupsToShow` is `.allGroups`.
+    func allGroupsSection() -> OWSTableSection? {
+        guard case .allGroups = groupsToShow else { return nil }
+
+        var groupThreads: [TSGroupThread] = SSKEnvironment.shared.databaseStorageRef.read { tx in
+            var threads = [TSGroupThread]()
+            ThreadFinder().enumerateGroupThreads(tx: tx) { thread in
+                if !thread.isTerminatedGroup {
+                    threads.append(thread)
+                }
+                return true
+            }
+            return threads
+        }
+        groupThreads.sort { lhs, rhs in
+            lhs.groupNameOrDefault.localizedCaseInsensitiveCompare(rhs.groupNameOrDefault) == .orderedAscending
         }
 
         guard !groupThreads.isEmpty else { return nil }

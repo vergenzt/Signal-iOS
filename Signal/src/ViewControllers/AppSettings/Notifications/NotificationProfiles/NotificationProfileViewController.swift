@@ -154,12 +154,23 @@ class NotificationProfileViewController: OWSTableViewController2 {
             for rowId in recipientRowIds {
                 guard let address = DependenciesBridge.shared.recipientDatabaseTable.fetchRecipient(rowId: rowId, tx: tx)?.address else { continue }
                 let name = SSKEnvironment.shared.contactManagerRef.displayName(for: address, tx: tx).resolvedValue()
-                membersSection.add(.item(name: name, actionBlock: { [weak self] in self?.removeRecipient(rowId) }))
+                membersSection.add(self.allowedMemberItem(
+                    avatarDataSource: .address(address),
+                    name: name,
+                    removeAccessibilityName: name,
+                    onRemove: { [weak self] in self?.removeRecipient(rowId) },
+                ))
             }
             for groupId in groupIds {
-                let name = TSGroupThread.fetch(groupId: groupId, transaction: tx)?.groupNameOrDefault
+                let groupThread = TSGroupThread.fetch(groupId: groupId, transaction: tx)
+                let name = groupThread?.groupNameOrDefault
                     ?? OWSLocalizedString("NOTIFICATION_PROFILE_UNKNOWN_GROUP", comment: "Fallback name for an unknown group.")
-                membersSection.add(.item(name: name, actionBlock: { [weak self] in self?.removeGroup(groupId) }))
+                membersSection.add(self.allowedMemberItem(
+                    avatarDataSource: groupThread.map { .thread($0) },
+                    name: name,
+                    removeAccessibilityName: name,
+                    onRemove: { [weak self] in self?.removeGroup(groupId) },
+                ))
             }
         }
         membersSection.add(.disclosureItem(
@@ -269,6 +280,59 @@ class NotificationProfileViewController: OWSTableViewController2 {
     private func presentTimePicker(current: Int, completion: @escaping (Int) -> Void) {
         let picker = TimePickerViewController(hhmm: current, completion: completion)
         present(OWSNavigationController(rootViewController: picker), animated: true)
+    }
+
+    /// Builds a row for an allowed member: avatar + name, with an explicit
+    /// trailing remove control. Removal only happens via the trailing button,
+    /// not by tapping the row body, so removal is never accidental.
+    private func allowedMemberItem(
+        avatarDataSource: ConversationAvatarDataSource?,
+        name: String,
+        removeAccessibilityName: String,
+        onRemove: @escaping () -> Void,
+    ) -> OWSTableItem {
+        return OWSTableItem(customCellBlock: {
+            let cell = OWSTableItem.newCell()
+            cell.selectionStyle = .none
+
+            let avatarView = ConversationAvatarView(sizeClass: .thirtySix, localUserDisplayMode: .asUser)
+            if let avatarDataSource {
+                avatarView.updateWithSneakyTransactionIfNecessary { config in
+                    config.dataSource = avatarDataSource
+                }
+            }
+
+            let nameLabel = UILabel()
+            nameLabel.text = name
+            nameLabel.font = .dynamicTypeBody
+            nameLabel.textColor = Theme.primaryTextColor
+            nameLabel.lineBreakMode = .byTruncatingTail
+            nameLabel.setContentHuggingHorizontalLow()
+            nameLabel.setCompressionResistanceHorizontalLow()
+
+            let removeButton = OWSButton { onRemove() }
+            removeButton.setImage(Theme.iconImage(.groupMemberRemoveFromGroup), for: .normal)
+            removeButton.tintColor = .ows_accentRed
+            removeButton.dimsWhenHighlighted = true
+            removeButton.autoSetDimensions(to: .square(24))
+            removeButton.setContentHuggingHorizontalHigh()
+            removeButton.setCompressionResistanceHorizontalHigh()
+            removeButton.accessibilityLabel = String(
+                format: OWSLocalizedString(
+                    "NOTIFICATION_PROFILE_REMOVE_MEMBER_ACCESSIBILITY",
+                    comment: "Accessibility label for the button that removes a person or group from a notification profile's allowed list. Embeds {{ the name of the person or group }}.",
+                ),
+                removeAccessibilityName,
+            )
+
+            let stack = UIStackView(arrangedSubviews: [avatarView, nameLabel, removeButton])
+            stack.axis = .horizontal
+            stack.alignment = .center
+            stack.spacing = ContactCellView.avatarTextHSpacing
+            cell.contentView.addSubview(stack)
+            stack.autoPinEdgesToSuperviewMargins()
+            return cell
+        }, actionBlock: nil)
     }
 
     private func removeRecipient(_ rowId: Int64) {
